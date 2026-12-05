@@ -16,7 +16,9 @@ Conflictos Sociales. Cada mapa se puede exportar como KML; este script:
    - data/conflictos.csv       una fila por caso y mes (todos los estados)
    - data/resumen_oficial.csv  cifras que la Defensoría publica en cada mapa
    - data/fuentes.csv          mapa de origen de cada mes
-   - data/dashboard.json       versión compacta que lee la página web
+   - data/dashboard.js         versión compacta que lee la página web
+                               (un .js y no un .json para que la página
+                               funcione también abriendo index.html con doble clic)
 
 Solo usa la biblioteca estándar de Python (3.9+).
 
@@ -45,6 +47,7 @@ from pathlib import Path
 PAGINA = "https://www.defensoria.gob.pe/mapas-de-conflictos-sociales/"
 KML_URL = "https://www.google.com/maps/d/kml?mid={mid}&forcekml=1"
 NS = {"k": "http://www.opengis.net/kml/2.2"}
+PREFIJO_JS = "// Generado por scripts/actualizar_datos.py — no editar a mano\nwindow.DATOS_CONFLICTOS = "
 UA = "Mozilla/5.0 (compatible; dashboard-conflictos-sociales/1.0)"
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -329,17 +332,18 @@ def main() -> int:
         for f in fuentes:
             w.writerow([f["periodo"], f["titulo"], f["url"], f.get("reporte_pdf", "")])
 
-    # dashboard.json solo se reescribe si los datos cambiaron (así la fecha
+    # dashboard.js solo se reescribe si los datos cambiaron (así la fecha
     # "generado" indica la última vez que hubo datos nuevos)
     nuevo = compactar(filas, fuentes)
-    ruta_json = DATA / "dashboard.json"
+    ruta_js = DATA / "dashboard.js"
     try:
-        viejo = json.loads(ruta_json.read_text(encoding="utf-8"))
+        texto = ruta_js.read_text(encoding="utf-8")
+        viejo = json.loads(texto[texto.index("{"):texto.rindex("}") + 1])
     except (OSError, ValueError):
         viejo = {}
     if {k: v for k, v in viejo.items() if k != "generado"} != {k: v for k, v in nuevo.items() if k != "generado"}:
-        ruta_json.write_text(json.dumps(nuevo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        print("dashboard.json actualizado.")
+        ruta_js.write_text(PREFIJO_JS + json.dumps(nuevo, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+        print("dashboard.js actualizado.")
     else:
         print("Sin cambios en los datos.")
 

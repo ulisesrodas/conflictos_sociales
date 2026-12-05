@@ -36,8 +36,8 @@ Detalles:
 | `data/conflictos.csv` | Una fila por caso y mes, con todos los campos y estados. |
 | `data/resumen_oficial.csv` | Cifras oficiales de cada mes (total, activos, latentes, en diálogo). |
 | `data/fuentes.csv` | Enlace al mapa y al PDF del reporte de cada mes. |
-| `data/dashboard.json` | Versión compacta de los datos que lee la página. |
-| `data/peru_departamentos.geojson` | Límites departamentales ([juaneladio/peru-geojson](https://github.com/juaneladio/peru-geojson), licencia MPL-2.0). |
+| `data/dashboard.js` | Versión compacta de los datos que lee la página (en `.js` para que funcione también sin servidor). |
+| `data/peru_departamentos.geojson` / `.js` | Límites departamentales ([juaneladio/peru-geojson](https://github.com/juaneladio/peru-geojson), licencia MPL-2.0). |
 | `scripts/actualizar_datos.py` | Descarga y procesa los datos (solo Python estándar, 3.9+). |
 
 ## Actualizar los datos
@@ -59,10 +59,4 @@ Luego haz commit y push de la carpeta `data/`. Los KML descargados se guardan en
 
 ## Ver en local
 
-Abre una terminal en la carpeta del repositorio y ejecuta:
-
-```bash
-python -m http.server 8000
-```
-
-Luego abre http://localhost:8000 en el navegador. Abrir `index.html` con doble clic no funciona, porque el navegador bloquea la carga de los datos desde archivos locales.
+Abre `index.html` con doble clic: funciona sin servidor ni conexión a internet. Después de actualizar los datos, recarga la página.

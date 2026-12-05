@@ -83,15 +83,13 @@
   }
 
   /* ---------- carga ---------- */
-  async function iniciar() {
-    try {
-      const [d, g] = await Promise.all([
-        fetch('data/dashboard.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-        fetch('data/peru_departamentos.geojson').then((r) => r.json()).catch(() => null),
-      ]);
-      D = d; geo = g;
-    } catch (e) {
-      document.querySelector('.grid').innerHTML = `<p class="card wide">No se pudieron cargar los datos (${esc(e.message)}). Si abriste el archivo directamente, usa la versión publicada en GitHub Pages o un servidor local.</p>`;
+  function iniciar() {
+    // Los datos llegan como scripts (data/dashboard.js y data/peru_departamentos.js)
+    // para que la página funcione también abierta con doble clic, sin servidor.
+    D = window.DATOS_CONFLICTOS;
+    geo = window.GEO_PERU || null;
+    if (!D) {
+      document.querySelector('.grid').innerHTML = '<p class="card wide">No se pudieron cargar los datos: falta el archivo data/dashboard.js. Ejecuta <code>python scripts/actualizar_datos.py</code> para generarlo.</p>';
       return;
     }
     decodificar();
