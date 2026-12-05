@@ -13,7 +13,8 @@ Conflictos Sociales. Cada mapa se puede exportar como KML; este script:
 3. Toma la capa principal de cada mapa (todos los casos del mes), normaliza
    los campos y los une en una sola tabla.
 4. Escribe:
-   - data/conflictos.csv       una fila por caso y mes (todos los estados)
+   - data/conflictos.csv       una fila por caso y mes (todos los estados),
+                               con códigos de ubigeo INEI (ver scripts/ubigeo.py)
    - data/resumen_oficial.csv  cifras que la Defensoría publica en cada mapa
    - data/fuentes.csv          mapa de origen de cada mes
    - data/dashboard.js         versión compacta que lee la página web
@@ -43,6 +44,8 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import ubigeo  # scripts/ubigeo.py
 
 PAGINA = "https://www.defensoria.gob.pe/mapas-de-conflictos-sociales/"
 KML_URL = "https://www.google.com/maps/d/kml?mid={mid}&forcekml=1"
@@ -81,6 +84,7 @@ COLOR_ESTADO = {
 COLUMNAS = [
     "periodo", "anio", "mes", "caso_id", "caso", "estado", "estado_inferido",
     "tipo", "actividad", "alcance", "departamento", "provincia", "distrito",
+    "ubigeo_dpto", "ubigeo_prov", "ubigeo_dist",
     "localidad", "otros_lugares", "empresa", "fase", "momento_dialogo",
     "mecanismo_dialogo", "participacion_dp", "hecho_violencia",
     "dialogo_tras_violencia", "presencia_dp", "competencia", "direccion",
@@ -310,6 +314,11 @@ def main() -> int:
     for f in filas:
         if f["caso_id"] in repetidos:
             f["caso_id"] = f"{f['caso_id']}--{clave_caso(f['distrito'] or f['provincia'] or 'sd')}"
+
+    # Códigos de ubigeo (INEI) a partir de los nombres
+    r = ubigeo.asignar(filas)
+    print(f"Ubigeo: departamento {r['dpto']}/{r['filas']} filas · provincia {r['prov']}/{r['prov_con_texto']} "
+          f"con provincia escrita · distrito {r['dist']}/{r['dist_con_texto']} con distrito escrito.")
 
     fuentes.sort(key=lambda f: f["periodo"])
     filas.sort(key=lambda f: (f["periodo"], f["departamento"], f["caso"]))
